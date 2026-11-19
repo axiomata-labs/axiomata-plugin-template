@@ -1,0 +1,75 @@
+# A plugin for Hauch
+
+A template for a plugin of [Hauch](https://github.com/axiomata-labs) — and later of Lirvel, Glut and the Studio: a
+WebAssembly component, written in Rust or in JavaScript, that Hauch fetches from a release of your repository and
+runs in a sandbox. Press **Use this template** on GitHub, or copy the folder.
+
+The example replaces "hallo Welt" in everything Hauch recognises with what you typed on its page.
+
+## Choose a language
+
+- **Rust:** `rust/src/lib.rs`. Needs the target `wasm32-wasip2` (`rustup target add wasm32-wasip2`). The smallest and
+  fastest plugins (~80 KB).
+- **JavaScript:** `js/plugin.js`, built with [componentize-qjs](https://github.com/andreiltd/componentize-qjs)
+  (`cargo install componentize-qjs-cli --locked`): QuickJS inside the component, ~1.4 MB. For TypeScript, compile to
+  `js/plugin.js` first (`npx esbuild plugin.ts --format=esm --outfile=js/plugin.js`).
+
+Delete the folder you do not use: `scripts/release.sh` and the workflow build Rust when `rust/` is there and
+JavaScript otherwise.
+
+## Describe it
+
+`plugin.base.json` is the manifest without its version and checksum, which the release adds:
+
+| Field | |
+|---|---|
+| `id` | 1–40 characters of `a-z`, `0-9`, `-`; its folder in Hauch is named after it |
+| `name`, `description`, `author` | what Hauch shows (at most 60, 500, 100 characters) |
+| `app`, `interface` | `hauch`, and the version of Hauch's interface you built against (`0.1.0`) |
+| `rights` | what it may reach; it gets nothing else, and the user may take each back |
+| `provides` | the hooks it answers; Hauch calls no other |
+| `memory_mib` | if it needs more than 64 MiB (at most 512) |
+
+Rights: `storage` — a folder of the plugin's own (keys of `a-z0-9._-`, at most 1 MiB a value, 16 MiB in all). Without
+it, every storage call returns an error. More rights (network to named hosts, files in named folders) come with
+later versions of the interface.
+
+Hooks of Hauch: `filter-recognised(text, language) -> option<string>` — every text Hauch recognises, before it shows
+it; return the text changed, or none to leave it.
+
+## What a plugin can do
+
+The interface is in `wit/`: `hauch.wit` (Hauch's hooks) and `deps/axiomata-plugin/plugin.wit` (what every plugin of
+every app has). `hauch plugins wit FOLDER` writes the newest ones.
+
+- **Every call meets a fresh instance.** Nothing stays in memory from one call to the next: keep what must last in
+  `storage`.
+- **Limits:** 2 s a call, then it is ended; its memory as the manifest says, for all its memories together; at most
+  16 MiB handed to Hauch at once. A plugin may not wait (no sleep, no blocking read): that ends the call too. A
+  plugin that fails is skipped and its error goes to Hauch's log.
+- **Its page:** a plugin never draws itself. `show` describes a page of blocks — card, row, list, text, note,
+  picture, button, switch, field, choice — and Hauch draws them in its own look on the page "Plugins" (at most 1000
+  blocks, 8 deep, texts up to 10 000 bytes, 16 PNG or JPEG pictures up to 2048 pixels a side). A click comes
+  back to `handle` with every field's value; it returns the page after.
+- **Logging:** `log` lines show in Hauch's log with the plugin's name (at most 100 a call).
+- No network and no files: a component's standard library may import WASI, and Hauch links it with nothing granted —
+  its clocks and random numbers work, everything else is empty.
+
+## Build, try, release
+
+```sh
+scripts/release.sh 0.1.0          # dist/plugin.wasm and dist/plugin.json
+hauch plugins install ./dist      # try it in Hauch from the folder
+hauch plugins filter "Na, hallo Welt!"
+```
+
+A tag publishes a release with both files (`.github/workflows/release.yml`):
+
+```sh
+git tag v0.1.0 && git push --tags
+```
+
+Then anyone installs it with `owner/repo` on Hauch's page "Plugins" or `hauch plugins install owner/repo`; Hauch
+looks for a newer release once a day.
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.

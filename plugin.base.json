@@ -1,0 +1,10 @@
+{
+  "id": "beispiel",
+  "name": "Beispiel",
+  "app": "hauch",
+  "interface": "0.1.0",
+  "description": "Ersetzt „Hallo Welt“ in allem, was Hauch erkennt. Replaces “hello world” in everything Hauch recognises.",
+  "author": "Dein Name",
+  "rights": ["storage"],
+  "provides": ["filter-recognised"]
+}
