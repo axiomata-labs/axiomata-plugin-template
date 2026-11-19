@@ -24,10 +24,12 @@ JavaScript otherwise.
 | Field | |
 |---|---|
 | `id` | 1–40 characters of `a-z`, `0-9`, `-`; its folder in Hauch is named after it |
-| `name`, `description`, `author` | what Hauch shows (at most 60, 500, 100 characters) |
+| `name`, `description`, `author` | what Hauch shows (at most 60, 500, 100 characters); the name of none of Hauch's own pages |
 | `app`, `interface` | `hauch`, and the version of Hauch's interface you built against (`0.1.0`) |
 | `rights` | what it may reach; it gets nothing else, and the user may take each back |
 | `provides` | the hooks it answers; Hauch calls no other |
+| `places` | where Hauch shows its page besides the page "Plugins": `sidebar`, an entry of its own in the navigation |
+| `icon` | its sign there, one of Hauch's: `blocks`, `book-open`, `file-text`, `captions`, `scroll-text`, `notebook-pen`, `bookmark`, `tag`, `star`, `heart`, `bell`, `calendar`, `clock`, `folder`, `globe`, `image`, `music`, `pen-line`, `quote`, `message-square`, `palette`, `chart-column`, `timer`, `list`, `list-checks`, `type`, `wand-sparkles`, `sparkles`, `headphones`, `radio`, `speech`, `spell-check`, `whole-word`, `text-quote`, `lightbulb`, `map` ([Lucide](https://lucide.dev) names) |
 | `memory_mib` | if it needs more than 64 MiB (at most 512) |
 
 Rights: `storage` — a folder of the plugin's own (keys of `a-z0-9._-`, at most 1 MiB a value, 16 MiB in all). Without
@@ -36,6 +38,9 @@ later versions of the interface.
 
 Hooks of Hauch: `filter-recognised(text, language) -> option<string>` — every text Hauch recognises, before it shows
 it; return the text changed, or none to leave it.
+
+Places are shown to the user like rights, who may refuse each; an update that wants a new one asks again. A plugin
+never draws itself there either: its page is the same blocks, drawn by Hauch.
 
 ## What a plugin can do
 
