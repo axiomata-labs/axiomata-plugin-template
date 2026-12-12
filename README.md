@@ -1,10 +1,12 @@
-# A plugin for Hauch
+# A plugin for Hauch or Glut
 
-A template for a plugin of [Hauch](https://github.com/axiomata-labs) — and later of Lirvel, Glut and the Studio: a
-WebAssembly component, written in Rust or in JavaScript, that Hauch fetches from a release of your repository and
-runs in a sandbox. Press **Use this template** on GitHub, or copy the folder.
+A template for a plugin of [Hauch](https://github.com/axiomata-labs) or [Glut](https://glut-ai.com) — and later of
+Lirvel and the Studio: a WebAssembly component, written in Rust or in JavaScript, that the app fetches from a release
+of your repository and runs in a sandbox. Press **Use this template** on GitHub, or copy the folder.
 
-The example replaces "hallo Welt" in everything Hauch recognises with what you typed on its page.
+The top of the template is a plugin for Hauch: it replaces "hallo Welt" in everything Hauch recognises with what you
+typed on its page. A plugin for Glut is in [`glut/`](#a-plugin-for-glut) — for one, keep that folder and delete
+`plugin.base.json`, `rust/`, `js/` and `wit/` at the top.
 
 ## Choose a language
 
@@ -76,5 +78,30 @@ git tag v0.1.0 && git push --tags
 
 Then anyone installs it with `owner/repo` on Hauch's page "Plugins" or `hauch plugins install owner/repo`; Hauch
 looks for a newer release once a day.
+
+## A plugin for Glut
+
+`glut/` holds the same parts for [Glut](https://glut-ai.com), the agent harness: `plugin.base.json`, `rust/` and
+`wit/` (`glut.wit` and the shared base; `glut plugin wit glut/wit` writes the newest). Its example offers the model
+one tool, `days`, which counts the days between two dates, and asks for nothing but the right `tool`. A bigger one
+that runs commands and reads files: [glut-test-summary](https://github.com/axiomata-labs/glut-test-summary).
+
+- **Manifest:** `app` is `glut`, `interface` `0.1.0`, `provides` `tools` and `call-tool`.
+- **Rights:** `tool` — offer tools to the model (at most 16, a description of at most 500 characters, their
+  arguments as a JSON Schema); `files` — read the session's folders through Glut's guard and read rules, never
+  write; `command` — run a command through Glut's gate and in its sandbox, asked like the model's own and with a time
+  limit of at most 600 s; `storage` as above. Without a right, its calls return an error.
+- **The model's call** reaches `call-tool(name, arguments)` with the arguments as a JSON object; what it returns is
+  shown to the model as data, never as the user's words. Calling a plugin's tool is asked in no mode — a plugin
+  without rights changes nothing —, but every command it runs is judged one by one, on a card that names it.
+- **Limits:** a fresh instance per call within its memory; the time Glut spends on its commands and the owner's
+  answers does not count against it, up to 64 calls into Glut and 15 minutes a tool call.
+- **Its page** is drawn in Glut's Plugins tab (⌃X P) from the same blocks.
+
+```sh
+scripts/release.sh 0.1.0          # dist/ from glut/ once the top holds no plugin (or: scripts/release.sh 0.1.0 glut)
+glut plugin add ./dist             # try it in Glut from the folder
+glut plugin add owner/repo         # from a release
+```
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.

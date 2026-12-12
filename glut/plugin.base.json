@@ -1,0 +1,10 @@
+{
+  "id": "tage",
+  "name": "Tage",
+  "app": "glut",
+  "interface": "0.1.0",
+  "description": "Gibt dem Modell ein Werkzeug, das die Tage zwischen zwei Daten zählt. Gives the model a tool that counts the days between two dates.",
+  "author": "Dein Name",
+  "rights": ["tool"],
+  "provides": ["tools", "call-tool"]
+}

@@ -1,6 +1,6 @@
 # A tag `v1.2.0` builds the plugin and publishes a release with its two assets, plugin.json and plugin.wasm — what
-# Hauch installs from `owner/repo`. Every push builds it once, so a broken build shows before a tag. The build reads
-# only; the one job that may write runs on a tag, after it, and checks nothing out.
+# Hauch or Glut installs from `owner/repo`. Every push builds it once, so a broken build shows before a tag. The build
+# reads only; the one job that may write runs on a tag, after it, and checks nothing out.
 name: Release
 
 on:
@@ -20,11 +20,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Rust with the target wasm32-wasip2
-        if: hashFiles('rust/Cargo.toml') != ''
+        if: hashFiles('rust/Cargo.toml', 'glut/rust/Cargo.toml') != ''
         run: rustup toolchain install stable --profile minimal --target wasm32-wasip2
       - name: componentize-qjs
-        if: hashFiles('rust/Cargo.toml') == ''
+        if: >-
+          hashFiles('js/plugin.js', 'glut/js/plugin.js') != ''
+          && hashFiles('rust/Cargo.toml', 'glut/rust/Cargo.toml') == ''
         run: cargo install componentize-qjs-cli --version 0.6.0 --locked
+      # The template itself holds both apps' examples: Glut's is built once to show it builds, then the release is
+      # the top's. A plugin made from it keeps one of them.
+      - name: Build the Glut example
+        if: hashFiles('plugin.base.json') != '' && hashFiles('glut/plugin.base.json') != ''
+        run: scripts/release.sh 0.0.0-dev glut && rm -r dist
       - name: Build
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
